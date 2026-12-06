@@ -128,18 +128,25 @@ document.getElementById('lo').onclick=function(){try{localStorage.removeItem(LS+
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){document.getElementById('mc').style.display='none';document.getElementById('w').innerHTML='<div class="warn">المتصفح ده لا يدعم الإملاء الصوتي (آيفون سفاري لا يدعمه). ممكن تكتب المهمة هنا يدويًا وتحفظها، أو تبعت تسجيل صوتي على واتساب وأنا أسجله.</div>'}
 function norm(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').toLowerCase()}
-function parseAssignee(text){
-  var n=norm(text);
-  for(var i=0;i<USERS.length;i++){
-    var un=norm(USERS[i]).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-    var re=new RegExp('(?:ا|)سند\\S*\\s+(?:الي\\s+|الى\\s+|لل|ل)?\\s*(?:(?:ال)?(?:محاسب|موظف)\\s+)?'+un);
-    var m=re.exec(n);
-    if(m)return {name:USERS[i],start:m.index,end:m.index+m[0].length};
-  }return null;
-}
-function applyA(id){var el=document.getElementById(id);var a=parseAssignee(el.value);
-  if(a){document.getElementById('u').value=a.name;el.value=(el.value.slice(0,a.start)+el.value.slice(a.end)).replace(/\s{2,}/g,' ').trim();
-  document.getElementById('st').textContent='تم الإسناد إلى '+a.name}}
+function parseAssignees(text){
+  var n=' '+norm(text)+' ',found=[];
+  USERS.forEach(function(u){
+    norm(u).trim().split(/\s+/).concat([norm(u).trim()]).forEach(function(p){
+      if(p.length<3)return;
+      var pe=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      var re=new RegExp('(?:^|[\\s،,؛.])(?:ال)?'+pe+'(?=$|[\\s،,؛.])');
+      var m=re.exec(n);
+      if(m&&!found.some(function(f){return f.name===u}))found.push({name:u,start:m.index,end:m.index+m[0].length});
+    });
+  });
+  return found}
+function stripAssign(text,found){
+  var t=' '+text+' ';
+  found.forEach(function(f){t=t.slice(0,f.start+1)+' '+t.slice(f.end+1)});
+  return t.replace(/(?:^|[\s،,؛.])(?:اسند|اسناد|كلف|عين)(?:ال)?(?=$|[\s،,؛.])/g,' ').replace(/\s{2,}/g,' ').trim()}
+function applyA(id){var el=document.getElementById(id);var found=parseAssignees(el.value);
+  if(found.length){document.getElementById('u').value=found[0].name;el.value=stripAssign(el.value,found);
+  document.getElementById('st').textContent='تم الإسناد إلى '+found.map(function(f){return f.name}).join('، ')}}
 var REC=null,SIL=null;
 function toggle(){
   if(REC){try{REC.stop()}catch(e){}return}
@@ -156,10 +163,10 @@ function toggle(){
   r.onerror=function(e){clearInterval(SIL);REC=null;mb.classList.remove('rec');document.getElementById('st').textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')?'اسمح بالميكروفون للمتصفح وحاول مرة أخرى':'تعذر الإملاء ('+e.error+')'};
   r.onend=function(){if(fin0)return;fin0=true;REC=null;mb.classList.remove('rec');clearInterval(SIL);
     var t=document.getElementById('t');t.value=t.value.trim();
-    var a=parseAssignee(t.value);applyA('t');
-    if(gotNew&&t.value.trim()){document.getElementById('st').textContent=(a?'تم الإسناد إلى '+a.name+' — ':'')+'جاري الحفظ...';save()}
+    applyA('t');var fa=parseAssignees(t.value);
+    if(gotNew&&t.value.trim()){document.getElementById('st').textContent=(fa.length?'تم الإسناد إلى '+fa.map(function(f){return f.name}).join('، ')+' — ':'')+'جاري الحفظ...';save()}
     else document.getElementById('st').textContent='اضغط الميكروفون وتكلم بالعربي'};
-  SIL=setInterval(function(){if(gotNew&&Date.now()-lastNew>4500){clearInterval(SIL);try{r.stop()}catch(e){}}},400);
+  SIL=setInterval(function(){if(gotNew&&Date.now()-lastNew>3000){clearInterval(SIL);try{r.stop()}catch(e){}}},400);
   try{r.start()}catch(e){clearInterval(SIL);REC=null;mb.classList.remove('rec');document.getElementById('st').textContent='تعذر تشغيل الميكروفون'}
 }
 function photoPick(inp){PHOTO=null;var f=inp.files&&inp.files[0];var p=document.getElementById('php');if(p){p.style.display='none';p.src=''}
@@ -170,22 +177,28 @@ function photoPick(inp){PHOTO=null;var f=inp.files&&inp.files[0];var p=document.
 function sendPhoto(tid){if(!PHOTO||!tid)return Promise.resolve();
   return fetch(APP+(APP.indexOf('?')>=0?'&':'?')+'api=attachPhoto',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({code:CODE,id:tid,photo:PHOTO})}).catch(function(){})}
 function save(){
-  var title=document.getElementById('t').value.trim();
+  var el=document.getElementById('t');
+  var found=parseAssignees(el.value);
+  var title=(found.length?stripAssign(el.value,found):el.value).trim();
+  el.value=title;
   if(!title){document.getElementById('st').textContent='اكتب أو انطق عنوان المهمة أولاً';return}
   askNotif();var btn=document.getElementById('sv');if(btn.disabled)return;btn.disabled=true;
-  var vals={code:CODE,title:title,details:document.getElementById('d').value.trim(),to:document.getElementById('u').value,prio:document.getElementById('pr').value,due:'',deadline:document.getElementById('dl').value.replace('T',' '),rid:rid()};
-  var qs=Object.keys(vals).map(function(k){return k+'='+encodeURIComponent(vals[k])}).join('&');
-  var url=APP+(APP.indexOf('?')>=0?'&':'?')+'api=addTask&'+qs;
-  document.getElementById('st').textContent='جاري الحفظ...';
-  fetch(url).then(function(r){return r.json()}).then(function(j){
-    if(j&&j.ok){document.getElementById('done').innerHTML='<div class="ok">✓ تم حفظ المهمة</div>';
-    sendPhoto(j.result&&j.result.id).then(function(){location.href=location.pathname+'?nv=1&v='+Date.now()})}
-    else{btn.disabled=false;document.getElementById('st').textContent='تعذر الحفظ: '+(j&&j.error?j.error:'خطأ')}
-  }).catch(function(){
-    fetch(url,{mode:'no-cors'}).then(function(){
-      document.getElementById('done').innerHTML='<div class="ok">✓ تم حفظ المهمة</div>';
-      setTimeout(function(){location.href=location.pathname+'?nv=1&v='+Date.now()},1200);
-    }).catch(function(){btn.disabled=false;document.getElementById('st').textContent='تعذر الحفظ، تحقق من الإنترنت وحاول مرة أخرى'});
+  var tos=found.length?found.map(function(f){return f.name}):[document.getElementById('u').value];
+  document.getElementById('st').textContent='جاري الحفظ'+(tos.length>1?' إلى '+tos.join('، '):'')+'...';
+  var base={code:CODE,title:title,details:document.getElementById('d').value.trim(),prio:document.getElementById('pr').value,due:'',deadline:document.getElementById('dl').value.replace('T',' ')};
+  var seq=Promise.resolve(),okCount=0;
+  tos.forEach(function(nm){
+    seq=seq.then(function(){
+      var vals=Object.assign({},base,{to:nm,rid:rid()});
+      var qs=Object.keys(vals).map(function(k){return k+'='+encodeURIComponent(vals[k])}).join('&');
+      var url=APP+(APP.indexOf('?')>=0?'&':'?')+'api=addTask&'+qs;
+      return fetch(url).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){okCount++;return sendPhoto(j.result&&j.result.id)}}).catch(function(){return fetch(url,{mode:'no-cors'}).then(function(){okCount++}).catch(function(){})})
+    });
+  });
+  seq.then(function(){
+    if(okCount===tos.length){document.getElementById('done').innerHTML='<div class="ok">✓ تم حفظ المهمة'+(tos.length>1?' إلى '+tos.join('، '):'')+'</div>';
+      setTimeout(function(){location.href=location.pathname+'?nv=1&v='+Date.now()},1200)}
+    else{btn.disabled=false;document.getElementById('st').textContent='تعذر الحفظ، تحقق من الإنترنت وحاول مرة أخرى'}
   });
 }
 </script></body></html>
