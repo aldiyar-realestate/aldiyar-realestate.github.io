@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3a6e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="الديار">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>الديار للعقارات</title>
 <script>if(location.search.indexOf('code=')<0){document.documentElement.className='emb'}</script>
 <style>
@@ -32,6 +40,8 @@ html.emb #sp2{display:flex}
 #sp2 .sn{color:#fff;font-size:22px;font-weight:bold}
 #sp2 .m2{color:#9db8d6;font-size:14px}
 #vv{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#0b3a6e;z-index:60;display:none}
+#af{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b3a6e;z-index:40;display:none}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #skip{position:fixed;top:14px;left:14px;z-index:61;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:20px;padding:8px 18px;font-size:15px;font-family:inherit;display:none}
 </style></head><body>
 <div id="sp2"><img id="sp2img" alt=""><div class="sn">الديار للعقارات</div><div class="m2">جاري فتح التطبيق...</div><button id="direct" type="button" style="display:none;background:#fff;color:#0b3a6e;border:0;border-radius:22px;padding:12px 28px;font-size:17px;font-weight:bold;font-family:inherit;margin-top:10px">فتح مباشر</button></div>
@@ -86,6 +96,7 @@ function pollDue(){if(!CODE)return;fetch(APP+(APP.indexOf('?')>=0?'&':'?')+'api=
 }).catch(function(){})}
 setInterval(pollDue,60000);
 if(Q.code){try{localStorage.setItem(LS+'code',Q.code);localStorage.setItem(LS+'app',Q.app||DEFAPP);if(Q.users)localStorage.setItem(LS+'users',Q.users)}catch(e){}}
+window.addEventListener('message',function(ev){var m=ev&&ev.data;if(!m||m.ald!=='sess')return;try{if(m.code)localStorage.setItem(LS+'code',m.code);if(m.app)localStorage.setItem(LS+'app',m.app);if(m.users)localStorage.setItem(LS+'users',m.users)}catch(e){}});
 var APP=Q.app||localStorage.getItem(LS+'app')||DEFAPP;
 var CODE=Q.code||localStorage.getItem(LS+'code')||'';
 var USERS=((Q.users||localStorage.getItem(LS+'users')||'').split(',')).filter(function(x){return x});
@@ -95,8 +106,8 @@ function embed(){
   var sp=document.getElementById('sp2'),vv=document.getElementById('vv'),sk=document.getElementById('skip'),db=document.getElementById('direct');
   try{document.getElementById('sp2img').src=document.querySelector('header img').src}catch(e){}
   var vDone=!!Q.nv,gone=false;
-  function go(){if(gone)return;gone=true;location.replace(appUrl())}
-  db.onclick=go;
+  function go(){if(gone)return;gone=true;location.replace('app.html?code='+encodeURIComponent(CODE||''))}
+  db.onclick=function(){location.replace('app.html?code='+encodeURIComponent(CODE||''))};
   function endVid(){if(vDone)return;vDone=true;clearTimeout(vTo);try{vv.pause()}catch(e){}vv.style.display='none';sk.style.display='none';go()}
   sk.onclick=endVid;
   vv.onended=endVid;
