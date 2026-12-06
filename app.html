@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <meta name="theme-color" content="#0b3a6e">
 <title>الديار للعقارات</title>
 <style>
@@ -130,10 +132,12 @@ function loginView(){
 }
 function doLogin(c){
   var code=c||($('cd')&&$('cd').value.trim());if(!code)return;
+  S.code=code;
+  run('getData',code).then(function(d){S.d=d;store('addata_'+code,JSON.stringify(d));if(S.me){document.body.style.paddingBottom='76px';render();checkAlarm()}}).catch(function(){});
   run('login',code).then(function(r){S.code=code;S.me=r;saveSess(code);store('adme_'+code,JSON.stringify(r));document.body.style.paddingBottom='76px';
     notifyParent();if(!URLCODE&&r.url&&false){try{window.top.location.href=r.url+'?code='+code+'&v='+Date.now();return}catch(e){}}
-    var cd=store('addata_'+code);if(cd){try{var pd=JSON.parse(cd);if(pd){S.d=pd;render()}}catch(x){}}
-    load()}).catch(function(e){clearSess();
+    var cd=store('addata_'+code);if(cd){try{var pd=JSON.parse(cd);if(pd){S.d=pd}}catch(x){}}
+    if(S.d){render();checkAlarm()}else{load()}}).catch(function(e){clearSess();
     if(c&&URLCODE&&S.me&&S.me.url&&false){try{window.top.location.href=S.me.url}catch(x){}}
     if(!c)err(e);else loginView()});
 }
@@ -515,7 +519,8 @@ var bootCode=URLCODE||sc;
 if(bootCode&&bootCached(bootCode)){
   run('login',bootCode).then(function(r){S.me=r;saveSess(bootCode);store('adme_'+bootCode,JSON.stringify(r));
     notifyParent();if(!URLCODE&&r.url&&false){try{window.top.location.href=r.url+'?code='+bootCode+'&v='+Date.now();return}catch(e){}}
-    load()}).catch(function(){});
+    render()}).catch(function(){});
+  load();
 }else{
   if(bootCode)$('app').innerHTML='<div class="login"><img src="'+LOGO+'"><div class="muted">جاري تحميل بياناتك...</div></div>';
   if(URLCODE)doLogin(URLCODE);else if(sc)doLogin(sc);else loginView();
