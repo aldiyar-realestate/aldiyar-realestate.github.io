@@ -134,7 +134,7 @@ function parseAssignees(text){
     norm(u).trim().split(/\s+/).concat([norm(u).trim()]).forEach(function(p){
       if(p.length<3)return;
       var pe=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-      var re=new RegExp('(?:^|[\\s،,؛.])(?:ال)?'+pe+'(?=$|[\\s،,؛.])');
+      var re=new RegExp('(?:^|[\\s،,؛.])(?:و)?(?:لل|ل|ال)?'+pe+'(?=$|[\\s،,؛.])');
       var m=re.exec(n);
       if(m&&!found.some(function(f){return f.name===u}))found.push({name:u,start:m.index,end:m.index+m[0].length});
     });
@@ -142,7 +142,7 @@ function parseAssignees(text){
   return found}
 function stripAssign(text,found){
   var t=' '+text+' ';
-  found.forEach(function(f){t=t.slice(0,f.start+1)+' '+t.slice(f.end+1)});
+  found.slice().sort(function(a,b){return b.start-a.start}).forEach(function(f){t=t.slice(0,f.start+1)+' '+t.slice(f.end+1)});
   return t.replace(/(?:^|[\s،,؛.])(?:اسند|اسناد|كلف|عين)(?:ال)?(?=$|[\s،,؛.])/g,' ').replace(/\s{2,}/g,' ').trim()}
 function applyA(id){var el=document.getElementById(id);var found=parseAssignees(el.value);
   if(found.length){document.getElementById('u').value=found[0].name;el.value=stripAssign(el.value,found);
