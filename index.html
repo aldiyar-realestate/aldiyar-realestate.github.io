@@ -197,21 +197,21 @@ function save(){
   if(!title){document.getElementById('st').textContent='اكتب أو انطق عنوان المهمة أولاً';return}
   askNotif();var btn=document.getElementById('sv');if(btn.disabled)return;btn.disabled=true;
   var tos=found.length?found.map(function(f){return f.name}):[document.getElementById('u').value];
-  document.getElementById('st').textContent='جاري الحفظ'+(tos.length>1?' إلى '+tos.join('، '):'')+'...';
   var base={code:CODE,title:title,details:document.getElementById('d').value.trim(),prio:document.getElementById('pr').value,due:'',deadline:document.getElementById('dl').value.replace('T',' ')};
-  var seq=Promise.resolve(),okCount=0;
+  document.getElementById('done').innerHTML='<div class="ok">✓ تم حفظ المهمة'+(tos.length>1?' إلى '+tos.join('، '):'')+'</div>';
+  document.getElementById('st').textContent='';
+  var hasPhoto=!!PHOTO,okCount=0,doneNet=0;
   tos.forEach(function(nm){
-    seq=seq.then(function(){
-      var vals=Object.assign({},base,{to:nm,rid:rid()});
-      var qs=Object.keys(vals).map(function(k){return k+'='+encodeURIComponent(vals[k])}).join('&');
-      var url=APP+(APP.indexOf('?')>=0?'&':'?')+'api=addTask&'+qs;
-      return fetch(url).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){okCount++;return sendPhoto(j.result&&j.result.id)}}).catch(function(){return fetch(url,{mode:'no-cors'}).then(function(){okCount++}).catch(function(){})})
-    });
+    var vals=Object.assign({},base,{to:nm,rid:rid()});
+    var qs=Object.keys(vals).map(function(k){return k+'='+encodeURIComponent(vals[k])}).join('&');
+    var url=APP+(APP.indexOf('?')>=0?'&':'?')+'api=addTask&'+qs;
+    return fetch(url).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){okCount++;return sendPhoto(j.result&&j.result.id)}}).catch(function(){return fetch(url,{mode:'no-cors'}).then(function(){okCount++}).catch(function(){})}).then(function(){doneNet++});
   });
-  seq.then(function(){
-    if(okCount===tos.length){document.getElementById('done').innerHTML='<div class="ok">✓ تم حفظ المهمة'+(tos.length>1?' إلى '+tos.join('، '):'')+'</div>';
-      setTimeout(function(){location.href=location.pathname+'?nv=1&v='+Date.now()},1200)}
-    else{btn.disabled=false;document.getElementById('st').textContent='تعذر الحفظ، تحقق من الإنترنت وحاول مرة أخرى'}
-  });
+  var wait=setInterval(function(){
+    if(hasPhoto&&doneNet<tos.length)return;
+    clearInterval(wait);
+    if(okCount===tos.length||!hasPhoto){setTimeout(function(){location.href=location.pathname+'?nv=1&v='+Date.now()},hasPhoto?400:600)}
+    else{btn.disabled=false;document.getElementById('done').innerHTML='';document.getElementById('st').textContent='تعذر الحفظ، تحقق من الإنترنت وحاول مرة أخرى'}
+  },250);
 }
 </script></body></html>
