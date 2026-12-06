@@ -9,6 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <title>الديار للعقارات</title>
 <script>if(location.search.indexOf('code=')<0){document.documentElement.className='emb'}</script>
 <style>
@@ -105,15 +107,15 @@ function appUrl(){return APP+(APP.indexOf('?')>=0?'&':'?')+'code='+CODE}
 function embed(){
   var sp=document.getElementById('sp2'),vv=document.getElementById('vv'),sk=document.getElementById('skip'),db=document.getElementById('direct');
   try{document.getElementById('sp2img').src=document.querySelector('header img').src}catch(e){}
-  var vDone=!!Q.nv,gone=false;
+  var today=new Date().toDateString();var vDone=!!Q.nv||(function(){try{return localStorage.getItem(LS+'seen')===today}catch(e){return false}})(),gone=false;
   function go(){if(gone)return;gone=true;location.replace('app.html?code='+encodeURIComponent(CODE||''))}
   db.onclick=function(){location.replace('app.html?code='+encodeURIComponent(CODE||''))};
-  function endVid(){if(vDone)return;vDone=true;clearTimeout(vTo);try{vv.pause()}catch(e){}vv.style.display='none';sk.style.display='none';go()}
+  function endVid(){if(vDone)return;vDone=true;try{localStorage.setItem(LS+'seen',today)}catch(e){}clearTimeout(vTo);try{vv.pause()}catch(e){}vv.style.display='none';sk.style.display='none';go()}
   sk.onclick=endVid;
   vv.onended=endVid;
   vv.onerror=endVid;
   var vTo=setTimeout(endVid,9000);
-  if(vDone){vv.remove();sk.remove();setTimeout(go,800)}
+  if(vDone){vv.remove();sk.remove();setTimeout(go,350)}
   else{vv.oncanplay=function(){if(vDone)return;vv.style.display='block';sk.style.display='block';var p=vv.play();if(p&&p.catch)p.catch(endVid)};vv.src='intro.mp4'}
   setTimeout(function(){if(!gone)db.style.display='block'},5000);
   setTimeout(go,14000);
