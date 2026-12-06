@@ -108,8 +108,8 @@ function embed(){
   var sp=document.getElementById('sp2'),vv=document.getElementById('vv'),sk=document.getElementById('skip'),db=document.getElementById('direct');
   try{document.getElementById('sp2img').src=document.querySelector('header img').src}catch(e){}
   var today=new Date().toDateString();var vDone=!!Q.nv||(function(){try{return localStorage.getItem(LS+'seen')===today}catch(e){return false}})(),gone=false;
-  function go(){if(gone)return;gone=true;location.replace('app.html?code='+encodeURIComponent(CODE||''))}
-  db.onclick=function(){location.replace('app.html?code='+encodeURIComponent(CODE||''))};
+  function go(){if(gone)return;gone=true;location.replace('app.html?v=25&code='+encodeURIComponent(CODE||''))}
+  db.onclick=function(){location.replace('app.html?v=25&code='+encodeURIComponent(CODE||''))};
   function endVid(){if(vDone)return;vDone=true;try{localStorage.setItem(LS+'seen',today)}catch(e){}clearTimeout(vTo);try{vv.pause()}catch(e){}vv.style.display='none';sk.style.display='none';go()}
   sk.onclick=endVid;
   vv.onended=endVid;
