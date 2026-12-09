@@ -83,7 +83,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 <iframe name="hid" style="display:none"></iframe>
 <script>
 var Q={};location.search.slice(1).split('&').forEach(function(p){var i=p.indexOf('=');if(i>0)Q[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1).replace(/\+/g,' '))});
-var DEFAPP='https://script.google.com/macros/s/AKfycbzh3tSVIZ_7ysz7Od0kKPmTtFz5NQru0M4EU0pJk_LMxf-JNE1cQrjt-ANoUZe9mNhp8Q/exec';
+var DEFAPP='https://script.google.com/macros/s/AKfycbwL78So4nMAoPuvqyBgrMwlLy491mnUvl63nEybkmNDH9ecJA7wQO1ehGA-IspBQm9x/exec';
 var LS='ald_';
 var AC=null;function tick(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();var o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(1250,AC.currentTime);o.frequency.exponentialRampToValueAtTime(700,AC.currentTime+0.03);g.gain.setValueAtTime(0.11,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.05);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+0.055)}catch(e){}}
 document.addEventListener('pointerdown',function(e){var el=e.target&&e.target.closest?e.target.closest('button,a.b'):null;if(!el)return;tick();el.classList.add('pressed');setTimeout(function(){el.classList.remove('pressed')},220);try{if(navigator.vibrate)navigator.vibrate(8)}catch(x){}},true);
@@ -108,8 +108,8 @@ function embed(){
   var sp=document.getElementById('sp2'),vv=document.getElementById('vv'),sk=document.getElementById('skip'),db=document.getElementById('direct');
   try{document.getElementById('sp2img').src=document.querySelector('header img').src}catch(e){}
   var today=new Date().toDateString();var vDone=!!Q.nv||(function(){try{return localStorage.getItem(LS+'seen')===today}catch(e){return false}})(),gone=false;
-  function go(){if(gone)return;gone=true;location.replace('app.html?v=25&code='+encodeURIComponent(CODE||''))}
-  db.onclick=function(){location.replace('app.html?v=25&code='+encodeURIComponent(CODE||''))};
+  function go(){if(gone)return;gone=true;location.replace('app.html?v=26&code='+encodeURIComponent(CODE||''))}
+  db.onclick=function(){location.replace('app.html?v=26&code='+encodeURIComponent(CODE||''))};
   function endVid(){if(vDone)return;vDone=true;try{localStorage.setItem(LS+'seen',today)}catch(e){}clearTimeout(vTo);try{vv.pause()}catch(e){}vv.style.display='none';sk.style.display='none';go()}
   sk.onclick=endVid;
   vv.onended=endVid;
